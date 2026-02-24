@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SYSTEM FAILURE</title>
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#00ff00;
+    font-family:Consolas, monospace;
+    overflow:hidden;
+    cursor:none;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+#terminal{
+    padding:25px;
+    font-size:20px;
+    white-space:pre-line;
+}
+
+.shake{
+    animation:shake 0.1s infinite;
+}
+
+@keyframes shake{
+    0%{transform:translate(5px,5px);}
+    25%{transform:translate(-5px,5px);}
+    50%{transform:translate(5px,-5px);}
+    75%{transform:translate(-5px,-5px);}
+    100%{transform:translate(0,0);}
+}
+
+#bluescreen{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#0000aa;
+    color:white;
+    display:none;
+    padding:40px;
+    font-size:22px;
+}
+
+#ransom{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:black;
+    color:red;
+    display:none;
+    padding:40px;
+    font-size:28px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div id="terminal"></div>
+
+<div id="bluescreen">
+😵 A problem has been detected and Windows has been shut down to prevent damage.<br><br>
+SYSTEM_ERROR_FATAL_CRASH<br><br>
+Collecting data... 100%<br>
+Restarting...
+</div>
+
+<div id="ransom">
+🔐 ALL FILES ENCRYPTED<br><br>
+Your device is now under control.<br><br>
+AMMAD HAS FULL ACCESS.<br><br>
+There is no escape.
+</div>
+
+<audio id="alarm" src="https://www.soundjay.com/misc/sounds/alarm-beep-01a.mp3"></audio>
+<audio id="scream" src="https://www.soundjay.com/human/sounds/scream-01.mp3"></audio>
+
+<script>
+// MATRIX RAIN
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters="01";
+const fontSize=16;
+const columns=canvas.width/fontSize;
+const drops=[];
+
+for(let x=0;x<columns;x++) drops[x]=1;
+
+function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#0F0";
+    ctx.font=fontSize+"px monospace";
+    for(let i=0;i<drops.length;i++){
+        const text=letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+            drops[i]=0;
+        drops[i]++;
+    }
+}
+setInterval(draw,33);
+
+const terminal=document.getElementById("terminal");
+const bluescreen=document.getElementById("bluescreen");
+const ransom=document.getElementById("ransom");
+const alarm=document.getElementById("alarm");
+const scream=document.getElementById("scream");
+
+function typeLine(text,speed=15){
+    return new Promise(resolve=>{
+        let i=0;
+        function typing(){
+            if(i<text.length){
+                terminal.innerHTML+=text.charAt(i);
+                i++;
+                setTimeout(typing,speed);
+            }else{
+                terminal.innerHTML+="\n";
+                resolve();
+            }
+        }
+        typing();
+    });
+}
+
+async function start(){
+
+    document.body.requestFullscreen?.();
+    alarm.play().catch(()=>{});
+
+    await typeLine("!!! CRITICAL SYSTEM FAILURE !!!");
+    await typeLine("Kernel corruption detected...");
+    await typeLine("Memory access violation...");
+    await typeLine("Injecting fatal payload...");
+
+    document.body.classList.add("shake");
+
+    await new Promise(r=>setTimeout(r,3000));
+
+    scream.play().catch(()=>{});
+    document.body.classList.remove("shake");
+    terminal.style.display="none";
+    canvas.style.display="none";
+    bluescreen.style.display="block";
+
+    await new Promise(r=>setTimeout(r,4000));
+
+    bluescreen.style.display="none";
+    ransom.style.display="block";
+
+    // Removed the loop — it now stops here
+}
+
+start();
+</script>
+
+</body>
+</html>
